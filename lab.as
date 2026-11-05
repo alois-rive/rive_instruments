@@ -218,7 +218,14 @@ export class Lab extends Layout {
     }
 
     override keyboardEvent(event: KeyboardEvent): bool {
-        if (this.tab == 0) return this.compose!.keyboardEvent(event);
+        if (this.tab == 0 && this.compose!.keyboardEvent(event)) return true;
+        // Escape silences everything, whatever is playing.
+        if (event.phase == "down" && <i32>event.key == 256) {
+            this.compose!.player.stop();
+            this.studio.panic();
+            return true;
+        }
+        if (this.tab == 0) return false;
         return this.instruments!.keyboardEvent(event);
     }
 

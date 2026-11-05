@@ -267,12 +267,31 @@ export class Engine extends AudioProcessor<EngineLink> {
             this.clearPending();
             return;
         }
+        // A note released before it started (a quick tap: live notes are
+        // scheduled a little ahead, their release is not) would otherwise
+        // start after its note-off and hold forever. Shorten it instead.
+        if (cmd.kind == CmdKind.noteOff && this.shortenPending(cmd.channel, cmd.id)) {
+            return;
+        }
         let frame = isNaN<f64>(cmd.time) ? 0 : cmd.time * <f64>this.sampleRate;
         if (frame <= this.clock || cmd.kind == CmdKind.model) {
             this.execute(cmd, this.clock);
             return;
         }
         this.enqueue(cmd, frame);
+    }
+
+    // Gives a pending held note a short length. Returns false when no note
+    // with that id is waiting.
+    shortenPending(channel: i32, id: i32): bool {
+        for (let i = 0; i < this.pendingCount; i++) {
+            let pending = this.pending[i];
+            if (pending.kind == CmdKind.note && pending.channel == channel && pending.id == id) {
+                if (pending.i <= 0 || pending.i > 0.06) pending.i = 0.06;
+                return true;
+            }
+        }
+        return false;
     }
 
     enqueue(cmd: Cmd, frame: f64): void {
