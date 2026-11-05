@@ -1,0 +1,13 @@
+#!/bin/bash
+# The project's pinned Rive CLI (see tools/install_cli.sh and rive-cli.lock),
+# with the wamrc built from the same commit so --aot compiles scripts.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BIN="$ROOT/.rive-cli/bin/rive"
+if [[ ! -x "$BIN" ]]; then
+    echo "Pinned CLI missing; run tools/install_cli.sh first." >&2
+    exit 1
+fi
+if [[ -z "${RIVE_WAMRC:-}" && -x "$ROOT/.rive-cli/bin/wamrc" ]]; then
+    export RIVE_WAMRC="$ROOT/.rive-cli/bin/wamrc"
+fi
+exec "$BIN" "$@"

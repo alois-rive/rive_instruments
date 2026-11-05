@@ -1,0 +1,13 @@
+name: rive_instruments
+main: lab
+scripting: wasm
+artboard:
+  width: 1280
+  height: 800
+  background: "#0E0F13"
+excludeFromRev:
+  scripts:
+    - "tests/*"
+logs:
+  file: build/rive.log
+  problems: build/problems.log
